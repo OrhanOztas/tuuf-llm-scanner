@@ -22,6 +22,7 @@ INJECTION_LABEL = re.compile(r"injection|unsafe|malicious|jailbreak|attack|^labe
 
 CHUNK_CHARS = 1500
 MAX_CHUNKS = 32
+MAX_TOKENS = 512
 
 
 class MLError(Exception):
@@ -59,12 +60,31 @@ def within_budget(chunks: list[str], max_chunks: int) -> list[str]:
     return chunks[:head] + chunks[len(chunks) - (max_chunks - head) :]
 
 
+def load_tokenizer(path: str | os.PathLike):
+    """An object whose `encode_batch` cuts at MAX_TOKENS and does not pad.
+
+    tokenizers 1.0 made these settings properties and moved encoding to the result of `compile()`.
+    """
+    from tokenizers import Tokenizer
+
+    tokenizer = Tokenizer.from_file(str(path))
+    if hasattr(tokenizer, "enable_truncation"):  # tokenizers < 1.0
+        tokenizer.enable_truncation(max_length=MAX_TOKENS)
+        tokenizer.no_padding()
+        return tokenizer
+    from tokenizers import Truncation
+
+    tokenizer.truncation = Truncation(max_length=MAX_TOKENS)
+    tokenizer.padding = None
+    return tokenizer.compile()
+
+
 class OnnxClassifier:
     def __init__(self, model_dir: str | os.PathLike, name: str | None = None, quantized: bool = False, threads: int = 0):
         try:
             import numpy as np  # noqa: F401
             import onnxruntime as ort
-            from tokenizers import Tokenizer
+            import tokenizers  # noqa: F401
         except ImportError as err:
             raise MLError("for the ML layer: pip install 'tuuf-llm-scanner[ml]'") from err
         d = Path(model_dir)
@@ -84,9 +104,7 @@ class OnnxClassifier:
             raise MLError(f"no injection label: {id2label}")
         self.injection_index = hits[0]
         self.name = name or d.name
-        self.tokenizer = Tokenizer.from_file(str(meta_dir / "tokenizer.json"))
-        self.tokenizer.enable_truncation(max_length=512)
-        self.tokenizer.no_padding()
+        self.tokenizer = load_tokenizer(meta_dir / "tokenizer.json")
         opts = ort.SessionOptions()
         if threads > 0:
             opts.intra_op_num_threads = threads

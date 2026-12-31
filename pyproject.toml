@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tuuf-llm-scanner"
-version = "0.2.0"
+version = "0.2.1"
 description = "Scans a Hugging Face model repository for content it slips into the chat context and for code it runs on load, without downloading the model."
 readme = "README.md"
 license = "Apache-2.0"
@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-ml = ["onnxruntime>=1.17", "tokenizers>=0.15", "numpy>=1.24"]
+ml = ["onnxruntime>=1.17", "tokenizers>=0.15,<2", "numpy>=1.24"]
 dev = ["pytest>=8", "gguf>=0.10", "numpy>=1.24"]  # gguf writes the synthetic test file
 
 [project.scripts]

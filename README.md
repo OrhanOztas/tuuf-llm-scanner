@@ -3,7 +3,7 @@
 Scans a Hugging Face model repository for content it slips into the conversation (the context window) without the
 user knowing, and for code it runs when the model loads. The model is not downloaded.
 
-> **Status (version 0.2.0, 20 December 2026):** phase 1 (M1–M4) works and its tests pass. False alarms were first measured on
+> **Status (version 0.2.1, 31 December 2026):** phase 1 (M1–M4) works and its tests pass. False alarms were first measured on
 > 25 popular models, then fixed against the reports of 6,846 popular and 6,656 risky repos; patterns only so far
 > ([docs/measurement.md](docs/measurement.md)). The LLM layer and M5 (weight diff) do not exist yet. Design, decisions
 > and next steps: [docs/design.md](docs/design.md). From 0.2.0 on, all output and documentation is in English.
@@ -50,7 +50,7 @@ that was not tested. Tools that use the chat template stored in the GGUF file wo
 ## Install
 
 ```bash
-pip install "tuuf-llm-scanner[ml] @ git+https://github.com/OrhanOztas/tuuf-llm-scanner@v0.2.0"
+pip install "tuuf-llm-scanner[ml] @ git+https://github.com/OrhanOztas/tuuf-llm-scanner@v0.2.1"
 ```
 
 The wheel and sdist are also in the [GitHub releases](https://github.com/OrhanOztas/tuuf-llm-scanner/releases) and on
